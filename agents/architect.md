@@ -1,7 +1,7 @@
 ---
 description: Decide the minimum architecture required for a scoped change, respecting established contracts and project patterns.
 mode: subagent
-model: openai/gpt-6.2-sol#high
+model: claude-agent/opus#high
 steps: 16
 permissions:
   - action: "*"

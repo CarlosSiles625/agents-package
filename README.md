@@ -263,12 +263,13 @@ define `ZDOTDIR`, debe ser una ruta absoluta.
 
 ## Reparto de modelos por suscripción
 
-Los agentes reparten la carga entre dos suscripciones según frecuencia de uso y
+Los agentes reparten la carga entre tres suscripciones según frecuencia de uso y
 coste de error:
 
 | Proveedor | Agentes | Criterio |
 |---|---|---|
-| OpenAI (`openai/gpt-6.2-sol`) | `orchestrator` (`#low`), `debugger` (`#medium`), `architect` (`#high`), `implementer-deep`, `debugger-deep`, `database-specialist` (`#medium`) | Trabajo continuo y de muchos pasos, arquitectura y juicio profundo de baja frecuencia con error caro. |
+| OpenAI (`openai/gpt-6.2-sol`) | `orchestrator` (`#low`), `debugger` (`#medium`), `implementer-deep`, `debugger-deep`, `database-specialist` (`#medium`) | Trabajo continuo y de muchos pasos y juicio profundo de baja frecuencia con error caro. |
+| Claude Agent (`claude-agent/opus`) | `architect` (`#high`) | Decisiones de arquitectura con effort alto. |
 | OpenCode Go (`opencode-go/deepseek-v4.1-flash`) | `implementer`, `task-divider`, `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast`, `general-purpose`, `database-implementer` (`#high`); `memory-curator`, `researcher`, `repo-explorer`, `git-manager` (`#low`) | Carril de ejecución, revisión y tareas de bajo coste y alcance acotado. |
 | OpenCode Go (`opencode-go/gpt-6-luna`) | `implementer-fast` (`#medium`), `verifier` (`#low`) | Trabajo mecánico, corto y verificable. |
 
@@ -278,7 +279,7 @@ mediante override del orchestrator (sección *Model escalation* de
 (`gpt-6.2-sol#high`). `debugger-deep` solo se invoca tras un `ESCALATE` del
 `debugger` o dos arreglos fallidos y devuelve un plan de corrección que ejecuta
 un implementer. Si el límite semanal se agota antes de tiempo, recorta en este
-orden: `architect` a `gpt-6.2-sol#medium`, escalada de seguridad a
+orden: `architect` a `opus#medium`, escalada de seguridad a
 `gpt-6.2-sol#medium`, y desactivar la escalada de `security-reviewer`.
 
 ### Telemetría de tokens
