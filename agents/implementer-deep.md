@@ -1,7 +1,7 @@
 ---
 description: Implement difficult algorithmic or concurrency-sensitive changes when the design is already approved.
 mode: subagent
-model: claude-agent/opus#medium
+model: openai/gpt-6.2-sol#medium
 steps: 32
 permissions:
   - action: "*"

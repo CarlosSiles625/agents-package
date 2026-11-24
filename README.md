@@ -263,28 +263,23 @@ define `ZDOTDIR`, debe ser una ruta absoluta.
 
 ## Reparto de modelos por suscripción
 
-Los agentes reparten la carga entre tres suscripciones según frecuencia de uso y
+Los agentes reparten la carga entre dos suscripciones según frecuencia de uso y
 coste de error:
 
 | Proveedor | Agentes | Criterio |
 |---|---|---|
-| OpenAI (`openai/gpt-6.1-sol`) | `orchestrator` (`#low`), `debugger` (`#medium`), `implementer-deep` (`#high`) | Trabajo continuo y de muchos pasos; el límite de Codex absorbe mejor el volumen. |
-| Claude Opus 5.5 (`claude-agent/opus`) | `architect`, `debugger-deep` (`#medium`) | Baja frecuencia, error caro y resultado no verificable por tests. |
-| Claude Sonnet 5.5 (`claude-agent/sonnet`) | `reviewer`, `security-reviewer`, `database-specialist` (`#medium`); `database-implementer` (`#high`); `edge-case-reviewer`, `implementer`, `task-divider`, `debugger-fast`, `general-purpose` (`#medium`) | Juicio, revisión y ejecución dedicada de base de datos. |
-| Claude Haiku (`claude-agent/haiku`) | `memory-curator`, `researcher`, `repo-explorer`, `git-manager` (`#low`) | Tareas de bajo coste y alcance acotado. |
-| OpenCode Go | los demás perfiles | Tareas mecánicas, cortas y verificables. |
+| OpenAI (`openai/gpt-6.2-sol`) | `orchestrator` (`#low`), `debugger` (`#medium`), `architect` (`#high`), `implementer-deep`, `debugger-deep`, `database-specialist` (`#medium`) | Trabajo continuo y de muchos pasos, arquitectura y juicio profundo de baja frecuencia con error caro. |
+| OpenCode Go (`opencode-go/deepseek-v4.1-flash`) | `implementer`, `task-divider`, `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast`, `general-purpose`, `database-implementer` (`#high`); `memory-curator`, `researcher`, `repo-explorer`, `git-manager` (`#low`) | Carril de ejecución, revisión y tareas de bajo coste y alcance acotado. |
+| OpenCode Go (`opencode-go/gpt-6-luna`) | `implementer-fast` (`#medium`), `verifier` (`#low`) | Trabajo mecánico, corto y verificable. |
 
-`claude-agent/opus` y `claude-agent/sonnet` son alias: hoy resuelven a Opus 5.5 y
-Sonnet 5.5 y avanzarán solos con nuevas versiones (el catálogo `claude-agent` no
-expone un ID versionado de la 5.5). Opus es escaso en el plan Pro: fuera de sus
-dos defaults solo se usa mediante override del orchestrator (sección *Model
-escalation* de `orchestrator.md`) para `security-reviewer` en dominios críticos
-(`opus#high`) y `database-specialist` en migraciones irreversibles
-(`opus#medium`). `debugger-deep` solo se invoca tras un `ESCALATE` del `debugger`
-o dos arreglos fallidos y devuelve un plan de corrección que ejecuta un
-implementer. Si el límite semanal se agota antes de tiempo, recorta en este
-orden: `architect` a `opus#low`, escalada de seguridad a `opus#medium`, y
-desactivar la escalada de `database-specialist`.
+GPT-6.2 Sol lleva el carril de juicio profundo: fuera de sus defaults solo se usa
+mediante override del orchestrator (sección *Model escalation* de
+`orchestrator.md`) para `security-reviewer` en dominios críticos
+(`gpt-6.2-sol#high`). `debugger-deep` solo se invoca tras un `ESCALATE` del
+`debugger` o dos arreglos fallidos y devuelve un plan de corrección que ejecuta
+un implementer. Si el límite semanal se agota antes de tiempo, recorta en este
+orden: `architect` a `gpt-6.2-sol#medium`, escalada de seguridad a
+`gpt-6.2-sol#medium`, y desactivar la escalada de `security-reviewer`.
 
 ### Telemetría de tokens
 
