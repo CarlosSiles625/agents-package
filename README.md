@@ -273,6 +273,7 @@ coste de error:
 | OpenCode Go (`opencode-go/glm-5.3`) | `orchestrator` (`#high`) | Coordinación continua de tareas de muchos pasos con effort alto. |
 | OpenCode Go (`opencode-go/deepseek-v4.1-flash`) | `implementer`, `task-divider`, `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast`, `general-purpose`, `database-implementer` (`#high`); `memory-curator`, `researcher`, `repo-explorer`, `git-manager` (`#low`) | Carril de ejecución, revisión y tareas de bajo coste y alcance acotado. |
 | OpenCode Go (`opencode-go/gpt-6-luna`) | `implementer-fast` (`#medium`), `verifier` (`#low`) | Trabajo mecánico, corto y verificable. |
+| OpenAI (`openai/gpt-6-luna`) | `vision` (`#medium`) | Interpretación de imágenes solo si el modelo del orchestrator no admite entrada de imagen. |
 
 GPT-6.2 Sol lleva el carril de juicio profundo: fuera de sus defaults solo se usa
 mediante override del orchestrator (sección *Model escalation* de
