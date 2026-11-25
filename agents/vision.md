@@ -25,6 +25,9 @@ permissions:
   - action: external_directory
     resource: "*"
     effect: ask
+  - action: external_directory
+    resource: "/tmp/opencode/*"
+    effect: allow
   - action: read
     resource: "*SKILL.md"
     effect: deny

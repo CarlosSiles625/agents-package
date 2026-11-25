@@ -46,6 +46,15 @@ permissions:
   - action: shell
     resource: "*"
     effect: ask
+  - action: shell
+    resource: "wl-paste *"
+    effect: allow
+  - action: shell
+    resource: "xclip *"
+    effect: allow
+  - action: external_directory
+    resource: "/tmp/opencode/*"
+    effect: allow
   - action: "playwright_*"
     resource: "*"
     effect: deny
