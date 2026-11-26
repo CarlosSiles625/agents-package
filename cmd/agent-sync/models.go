@@ -27,15 +27,18 @@ func modelsUsage(w io.Writer) {
 Usage:
   agent-sync models list   [--catalog URL] [--provider ID]   list the public catalog
   agent-sync models status [--target DIR] [--state DIR]      show stored preferences
-  agent-sync models set    <agent> <provider/model[#variant]> [--yes] [--dry-run]
+  agent-sync models set    <agent> <provider/model[#variant]> [--worktree DIR] [--only-agent] [--dry-run]
   agent-sync models inherit <agent>                           [--yes] [--dry-run]
   agent-sync models reset  <agent>                            [--yes] [--dry-run]
   agent-sync models select [<agent> [<provider/model>]]       pick interactively
 
-Model choices are stored in the agent-sync state and re-applied on every pull, so
-the injected model survives upstream updates while the body stays synced. The
-reference is verified against the public models.dev catalog unless --offline is
-given. Only managed agents (present in the baseline) can be changed.
+For set, --worktree DIR overrides --target DIR. Explicit --target selects the
+installed-target preference behavior; otherwise set uses the recorded local repo,
+then the current repo root, then falls back to installed-target preferences.
+In a worktree, set updates references across managed Markdown. Use --only-agent
+to restrict it to the named agent's model field and its single-agent prose.
+Installed-target preferences are stored in state and re-applied on every pull.
+Model references are verified against models.dev unless --offline is given.
 `)
 }
 
@@ -208,6 +211,13 @@ func modelMutateFlags(name string) (*options, *string, *bool, *flag.FlagSet) {
 
 func runModelsMutate(ctx context.Context, action string, args []string, stdout, stderr io.Writer) int {
 	o, catalogURL, offline, fs := modelMutateFlags("models " + action)
+	var worktree string
+	var onlyAgent bool
+	if action == "explicit" {
+		fs.StringVar(&worktree, "worktree", "", "repository directory; overrides --target")
+		fs.BoolVar(&onlyAgent, "only-agent", false, "limit worktree edits to the named agent")
+		args = modelSetFlagOrder(fs, args)
+	}
 	if err := fs.Parse(args); err != nil {
 		fmt.Fprintln(stderr, "error:", err)
 		return 2
@@ -225,6 +235,26 @@ func runModelsMutate(ctx context.Context, action string, args []string, stdout, 
 			return 2
 		}
 		ref = pos[1]
+		given := make(map[string]bool)
+		fs.Visit(func(f *flag.Flag) { given[f.Name] = true })
+		if given["worktree"] && worktree == "" {
+			fmt.Fprintln(stderr, "error: --worktree requires a directory")
+			return 2
+		}
+		if worktree != "" || !given["target"] {
+			dir, st, stateErr := detectModelWorktree(worktree, o.stateDir)
+			if dir != "" {
+				return runWorktreeModelSet(ctx, dir, agentArg, ref, onlyAgent, o.dryRun,
+					*catalogURL, *offline, st, stateErr, stdout, stderr)
+			}
+		}
+		if onlyAgent {
+			fmt.Fprintln(stderr, "error: --only-agent requires a worktree")
+			return 2
+		}
+		if !given["target"] {
+			fmt.Fprintln(stderr, "note: no worktree detected; using installed-target preferences")
+		}
 	} else if len(pos) > 1 {
 		fmt.Fprintf(stderr, "error: models %s takes only an <agent>\n", action)
 		return 2
@@ -236,18 +266,23 @@ func runModelsMutate(ctx context.Context, action string, args []string, stdout, 
 // be reached the reference is stored unverified; when it is reachable but the
 // reference is unknown the operation is refused.
 func verifyModel(ctx context.Context, catalogURL string, offline bool, ref string, stderr io.Writer) error {
+	_, err := verifyModelCatalog(ctx, catalogURL, offline, ref, stderr)
+	return err
+}
+
+func verifyModelCatalog(ctx context.Context, catalogURL string, offline bool, ref string, stderr io.Writer) (*catalog.Catalog, error) {
 	if offline || catalogURL == "" {
-		return nil
+		return nil, nil
 	}
 	c, err := catalog.Fetch(ctx, catalogURL)
 	if err != nil {
 		fmt.Fprintf(stderr, "warning: model catalog unavailable (%v); storing unverified reference\n", err)
-		return nil
+		return nil, nil
 	}
 	if !c.Verifies(ref) {
-		return fmt.Errorf("%q is not in the model catalog; pass --offline to store it unverified", ref)
+		return nil, fmt.Errorf("%q is not in the model catalog; pass --offline to store it unverified", ref)
 	}
-	return nil
+	return c, nil
 }
 
 // computeModelChange derives the bytes to write and the preference to store for

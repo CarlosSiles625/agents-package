@@ -35,7 +35,7 @@ forma segura y recuperable.
 agent-sync install [flags]   descarga y aplica (apto para primera instalación)
 agent-sync pull    [flags]   descarga y aplica
 agent-sync status  [flags]   muestra el estado y el plan pendiente (sin fetch)
-agent-sync models  <sub>     elige el modelo de los agentes gestionados
+agent-sync models  <sub>     cambia el modelo y sincroniza todas sus referencias
 agent-sync recover [flags]   revierte una transacción pendiente
 ```
 
@@ -54,26 +54,80 @@ agent-sync recover [flags]   revierte una transacción pendiente
 | `--add-to-path` | añade el directorio del ejecutable al PATH del usuario (solo `install`; sin pregunta) |
 | `--shell bash\|zsh` | shell a configurar para el PATH del usuario (solo `install` en Linux; por defecto `$SHELL`) |
 | `--catalog <url>` | catálogo de modelos (por defecto `https://models.dev/api.json`; solo `models`) |
-| `--offline` | no verifica el modelo contra el catálogo; lo guarda como no verificado (`models set`) |
+| `--offline` | no verifica el modelo contra el catálogo (`models set`) |
+| `--worktree <dir>` | `models set`: edita ese checkout y sincroniza todas las referencias |
+| `--only-agent` | `models set`: limita el reemplazo al agente nombrado (por defecto es global) |
 
 ### Preferencias de modelo (`agent-sync models`)
+
+> **Desde el 2026-11-26: para cambiar el modelo de un agente o subagente usa
+> SIEMPRE `agent-sync models set`.** No hace falta analizar dónde impacta el
+> cambio ni leer y editar a mano prompts, tablas, `AGENTS.md` o `SKILL.md`: el
+> comando localiza y reemplaza todas las referencias. Ese flujo manual queda
+> **obsoleto**: consumía tokens y solía dejar nombres de modelo desfasados en la
+> prosa (por ejemplo en `skills/orch-escalation/SKILL.md`).
+
+```sh
+# 1) Previsualiza: lista cada cambio y no escribe nada
+agent-sync models set orchestrator opencode-go/glm-5.3#high --offline --dry-run
+
+# 2) Aplica sobre el árbol de trabajo del repositorio
+agent-sync models set orchestrator opencode-go/glm-5.3#high --offline
+```
+
+Si la referencia no está en el catálogo público de models.dev (habitual con los
+proveedores propios de este repo, p. ej. `opencode-go`), añade `--offline` para
+omitir la verificación; sin él, con el catálogo accesible, una referencia
+desconocida se rechaza (ver `### Catálogo de modelos`).
+
+`models set` toma el `model` actual del agente como referencia antigua y
+reemplaza **todas** sus apariciones exactas en los archivos del manifiesto
+(`agents/**/*.md`, `AGENTS.md` y `skills/*/SKILL.md`): el frontmatter del agente,
+el de cualquier otro agente que comparta ese modelo y las referencias en tablas
+y prosa. Los nombres legibles del modelo antiguo (`Hy4`, `Opus`, `Sonnet`,
+`GPT-6.2 Sol`, `DeepSeek V4.1 Flash`, ...) se normalizan al mismo formato
+canónico `proveedor/modelo[#variante]` del modelo nuevo. El resto del contenido
+(incluidos saltos de línea y CRLF) se conserva byte a byte. Los ids desnudos,
+las variantes sueltas que no corresponden al modelo antiguo, los sufijos de
+versión (`Opus 5.5`) y las líneas de historial o migración se **reportan** en el
+`--dry-run` pero nunca se reescriben; en cambio, un nombre legible seguido de la
+variante del modelo antiguo con separador simple (p. ej. `Opus` `#high`) se
+normaliza completo al ref canónico del modelo nuevo, sin dejar la variante
+huérfana.
+
+| Flag | Efecto en `models set` |
+| --- | --- |
+| `--dry-run` | muestra `archivo:línea  VIEJO -> NUEVO` por cada cambio; no escribe nada |
+| `--only-agent` | limita el reemplazo al agente nombrado (por defecto es global) |
+| `--worktree <dir>` | checkout a editar; si se omite se autodetecta (`st.Repo` local y después la raíz del repo actual) |
+| `--target <dir>` | modo heredado: escribe en el destino instalado y guarda la preferencia en el estado |
+| `--offline` | no valida la referencia contra el catálogo |
+
+El modo *worktree* es el habitual y **no toca el estado**, ni el lock, ni
+`~/.config/opencode`. Si existe una preferencia antigua para el agente, el
+comando solo avisa: tras commitear y hacer `pull`, ejecuta
+`agent-sync models reset <agente>` para que el `pull` no revierta el cambio.
+Repetir el mismo comando es idempotente (`nothing to do`, sin escrituras).
 
 ```
 agent-sync models list   [--catalog URL] [--provider ID]     lista el catálogo público
 agent-sync models status [--target DIR] [--state DIR]        muestra las preferencias guardadas
-agent-sync models set    <agente> <proveedor/modelo[#variante]> [--offline] [--dry-run]
+agent-sync models set    <agente> <proveedor/modelo[#variante]> [--worktree DIR] [--only-agent] [--offline] [--dry-run]
 agent-sync models inherit <agente>                           elimina el `model` del upstream
 agent-sync models reset  <agente>                            restaura el `model` del upstream
 agent-sync models select [<agente> [<proveedor/modelo>]]     selección interactiva
 ```
 
-Una preferencia fija el campo `model` de un agente **sin tocar el resto del
-archivo**. La edición se registra como un *recibo* reversible en el directorio de
-estado (fuera del baseline crudo del upstream) y se vuelve a aplicar en cada
-`pull`, de modo que la elección sobrevive a las actualizaciones del cuerpo. Solo
-se pueden cambiar agentes gestionados (presentes en el baseline, bajo `agents/`);
-las skills gestionadas nunca son objetivo de `models`, y `opencode.json`, MCP y
-credenciales quedan fuera.
+**Modo heredado (`--target`).** Una preferencia fija el campo `model` de un
+agente **sin tocar el resto del archivo**. La edición se registra como un
+*recibo* reversible en el directorio de estado (fuera del baseline crudo del
+upstream) y se vuelve a aplicar en cada `pull`, de modo que la elección sobrevive
+a las actualizaciones del cuerpo. En este modo solo se pueden cambiar agentes
+gestionados (presentes en el baseline, bajo `agents/`), las skills gestionadas
+nunca son objetivo de `models`, y `opencode.json`, MCP y credenciales quedan
+fuera.
+
+En el modo heredado:
 
 - `set <agente> <prov/modelo[#variante]>` inyecta o reemplaza el campo `model`.
 - `inherit <agente>` elimina el `model` heredado del upstream.
@@ -263,6 +317,12 @@ define `ZDOTDIR`, debe ser una ruta absoluta.
 
 ## Reparto de modelos por suscripción
 
+> **Tabla histórica, no fuente de verdad.** Este cuadro no está en el manifiesto,
+> así que `models set` no lo actualiza: se conserva como contexto del reparto por
+> suscripción y puede quedar desfasado. No lo edites a mano; para cambiar un
+> modelo usa el comando (ver `### Preferencias de modelo`) y para consultar el
+> estado real usa `agent-sync models status` o el frontmatter de `agents/*.md`.
+
 Los agentes reparten la carga entre tres suscripciones según frecuencia de uso y
 coste de error:
 
@@ -391,6 +451,12 @@ forwarding de asks y la persistencia de aprobaciones dependen del host.
 go build ./...
 go test ./...
 ```
+
+`go build ./...` y `go test ./...` solo **verifican** la compilación: **no**
+reemplazan el binario instalado. Tras modificar el código, reinstala con
+`go install ./cmd/agent-sync` (o `go build -o "$BIN_DIR/agent-sync"
+./cmd/agent-sync`) y comprueba `agent-sync models help` antes de usar
+`models set`.
 
 Artefactos multiplataforma en `dist/` (Windows y Linux, `amd64`):
 

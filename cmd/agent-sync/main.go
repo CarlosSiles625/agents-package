@@ -83,6 +83,13 @@ Flags:
   --allow-delete      permit deletions
   --replace <path>    adopt a differing unmanaged file (repeatable)
 
+Models set only:
+  --worktree <dir>    edit managed Markdown in this directory, overriding --target
+  --only-agent        restrict worktree edits to the named agent
+  Explicit --target selects installed-target preferences. With neither directory
+  flag, set tries the recorded local repo, then the current repo root, then
+  installed-target preferences.
+
 Install-only flags:
   --add-to-path       add the executable's directory to the user PATH (no prompt)
   --shell bash|zsh    shell to configure the user PATH (Linux only; default: $SHELL)
