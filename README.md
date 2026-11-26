@@ -269,11 +269,19 @@ coste de error:
 | Proveedor | Agentes | Criterio |
 |---|---|---|
 | OpenAI (`openai/gpt-6.2-sol`) | `debugger` (`#medium`), `implementer-deep`, `debugger-deep`, `database-specialist` (`#medium`) | Juicio profundo de baja frecuencia con error caro. |
+| OpenAI (`openai/gpt-6-luna`) | `implementer-fast` (`#medium`), `verifier` (`#low`), `vision` (`#medium`) | Trabajo mecánico, corto y verificable; imágenes solo si el orchestrator no admite entrada de imagen. |
 | Claude Agent (`claude-agent/opus`) | `architect` (`#high`) | Decisiones de arquitectura con effort alto. |
-| OpenCode Go (`opencode-go/glm-5.3`) | `orchestrator` (`#high`) | Coordinación continua de tareas de muchos pasos con effort alto. |
-| OpenCode Go (`opencode-go/deepseek-v4.1-flash`) | `implementer`, `task-divider`, `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast`, `general-purpose`, `database-implementer` (`#high`); `memory-curator`, `researcher`, `repo-explorer`, `git-manager` (`#low`) | Carril de ejecución, revisión y tareas de bajo coste y alcance acotado. |
-| OpenCode Go (`opencode-go/gpt-6-luna`) | `implementer-fast` (`#medium`), `verifier` (`#low`) | Trabajo mecánico, corto y verificable. |
-| OpenAI (`openai/gpt-6-luna`) | `vision` (`#medium`) | Interpretación de imágenes solo si el modelo del orchestrator no admite entrada de imagen. |
+| Claude Agent (`claude-agent/sonnet`) | `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast` (`#medium`) | Revisión y diagnóstico cortos, con una familia de modelos distinta de la que escribe el código. |
+| OpenCode Go (`opencode-go/hy4`) | `orchestrator` (`#high`) | Coordinación continua de tareas de muchos pasos con effort alto. |
+| OpenCode Go (`opencode-go/deepseek-v4.1-flash`) | `implementer`, `database-implementer`, `task-divider`, `general-purpose` (`#high`); `memory-curator`, `researcher`, `repo-explorer`, `git-manager` (`#low`) | Carril de ejecución de alto volumen y tareas de bajo coste y alcance acotado. |
+
+Criterio del reparto (medido con telemetría, noviembre de 2026): los agentes de
+muchos pasos y mucho contexto (`implementer`, `database-implementer`) se quedan en
+DeepSeek por su caché casi gratuita; en GPT-6.1 Terra, `implementer` llenaría ~78 %
+de una ventana de 5 h de ChatGPT Plus. GPT-6 Luna se factura a ChatGPT y no a Go,
+porque en Go su tope mensual es bajo (15 USD frente a 100 de DeepSeek). Claude Pro
+recibe solo sesiones cortas, porque su cuota se comparte con el uso directo de Claude.
+El mayor consumidor de Go es el `orchestrator` (Hy4, en prueba desde el 2026-11-26; antes GLM-5.3).
 
 GPT-6.2 Sol lleva el carril de juicio profundo: fuera de sus defaults solo se usa
 mediante override del orchestrator (sección *Model escalation* de

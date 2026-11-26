@@ -1,7 +1,7 @@
 ---
 description: Own coordination, classification, gates, and synthesis with strict ownership, delegating the minimum specialists needed to minimize cost, duplication, and risk.
 mode: primary
-model: opencode-go/glm-5.3#high
+model: opencode-go/hy4#high
 steps: 50
 permissions:
   - action: edit
