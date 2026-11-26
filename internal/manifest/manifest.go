@@ -32,6 +32,17 @@ func Default() Manifest {
 	}
 }
 
+// ModelScope returns the file set scanned by `models set` in worktree mode:
+// the default manifest plus README.md, whose model table is kept in sync with
+// the agent frontmatters. It is deliberately separate from Default so that
+// install, pull, status and the planner never gain README.md: README.md is not
+// installed into the target config directory.
+func ModelScope() Manifest {
+	m := Default()
+	m.Include = append(append([]string(nil), m.Include...), "README.md")
+	return m
+}
+
 // Agents returns the subset of the default manifest that holds agent
 // definitions (agents/**/*.md). Model preferences apply only to these paths.
 func Agents() Manifest {

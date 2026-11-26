@@ -140,7 +140,7 @@ func modelSearches(old string, c *catalog.Catalog) []modelSearch {
 }
 
 var (
-	modelHistory = regexp.MustCompile(`(?i)→|->|\bchanged[ \t]+from\b|\bpreviously\b|\bmigrat`)
+	modelHistory = regexp.MustCompile(`(?i)→|->|\bchanged[ \t]+from\b|\bpreviously\b|\bmigrat|\bantes\b|\bpreviamente\b|\banterior(?:mente)?\b`)
 	splitVariant = regexp.MustCompile("^[`*_]*[ \\t]+(?:[(`*_]*[ \\t]*)#[A-Za-z0-9_-]+")
 	// splitVariantRewrite is deliberately stricter than splitVariant: only a
 	// plain whitespace separator (plus optional balanced backticks) is safe to
@@ -323,7 +323,7 @@ func syncWorktree(dir, rel, newRef string, onlyAgent, dryRun bool, c *catalog.Ca
 		fmt.Fprintf(stderr, "error: %s: invalid current model: %v\n", rel, err)
 		return 2
 	}
-	files, err := targetfs.List(dir, manifest.Default())
+	files, err := targetfs.List(dir, manifest.ModelScope())
 	if err != nil {
 		fmt.Fprintln(stderr, "error:", err)
 		return 1

@@ -52,7 +52,11 @@ func TestWorktreeModelSetGlobal(t *testing.T) {
 		"AGENTS.md:1  Hy4 -> " + worktreeNew, "review: AGENTS.md:1  hy4 (bare ref)",
 		"review: AGENTS.md:1  hy4#high (bare ref)", "review: AGENTS.md:2", "(missing variant)",
 		"AGENTS.md:3  Hy4 `#high` -> " + worktreeNew,
-		"skills/x/SKILL.md:1  " + worktreeOld, "would update 5 reference(s) in 4 file(s); 4 for review"} {
+		"skills/x/SKILL.md:1  " + worktreeOld,
+		// README.md is in the model-sync scope: the exact ref and the display
+		// alias are rewritten, like any other worktree file.
+		"README.md:1  " + worktreeOld, "README.md:1  Hy4 -> " + worktreeNew,
+		"would update 7 reference(s) in 5 file(s); 4 for review"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("dry-run missing %q:\n%s", want, out)
 		}
@@ -70,6 +74,7 @@ func TestWorktreeModelSetGlobal(t *testing.T) {
 		"Migrated from " + worktreeOld + " → provider/model\r\n" +
 		"Needs `opencode-go/hy4` or " + worktreeNew + "\r\n"
 	files["skills/x/SKILL.md"] = "| alpha | `" + worktreeNew + "` |"
+	files["README.md"] = worktreeNew + " " + worktreeNew + "\n"
 	if code, out, errOut := e2eRun(t, args...); code != 0 || !strings.Contains(out, "nothing to do") || errOut != "" {
 		t.Fatalf("repeated set: %d, %s, %s", code, out, errOut)
 	}
@@ -305,5 +310,83 @@ func TestWorktreeSplitVariantFormattedNotRewritten(t *testing.T) {
 	}
 	if got := e2eRead(t, filepath.Join(dir, "skills/x/SKILL.md")); got != prose {
 		t.Fatalf("skill = %q, want byte-identical %q", got, prose)
+	}
+}
+
+// readmeScopeFixture mirrors the real README table (one canonical ref per row)
+// plus a Spanish historical line that must be reported, never rewritten.
+func readmeScopeFixture(t *testing.T) (string, string) {
+	t.Helper()
+	const readme = "| `orchestrator` | `" + worktreeOld + "` | Coordinación. |\r\n" +
+		"El mayor consumidor es Hy4, antes GLM-5.3.\r\n" +
+		"| `other` | `" + worktreeOld + "` | Otro. |\r\n" +
+		"| `sibling` | `opencode-go/hy4#low` | No cambia. |\r\n"
+	dir := worktreeFixture(t, map[string]string{
+		"agents/orchestrator.md": worktreeModelDoc(worktreeOld),
+		"agents/other.md":        worktreeModelDoc(worktreeOld),
+		"README.md":              readme,
+	})
+	return dir, readme
+}
+
+func TestWorktreeReadmeModelScope(t *testing.T) {
+	dir, readme := readmeScopeFixture(t)
+	args := []string{"models", "set", "orchestrator", worktreeNew, "--worktree", dir, "--offline", "--state", filepath.Join(dir, "no-state")}
+	code, out, errOut := e2eRun(t, append(args, "--dry-run")...)
+	if code != 0 || errOut != "" {
+		t.Fatalf("dry-run: %d, %s, %s", code, out, errOut)
+	}
+	for _, want := range []string{
+		"README.md:1  " + worktreeOld + " -> " + worktreeNew,
+		"README.md:3  " + worktreeOld + " -> " + worktreeNew,
+		"review: README.md:2  Hy4 (migration/history line)",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("dry-run missing %q:\n%s", want, out)
+		}
+	}
+	if got := e2eRead(t, filepath.Join(dir, "README.md")); got != readme {
+		t.Fatalf("dry-run changed README.md: %q", got)
+	}
+	if code, _, errOut := e2eRun(t, args...); code != 0 || errOut != "" {
+		t.Fatalf("set: %d, %s", code, errOut)
+	}
+	want := "| `orchestrator` | `" + worktreeNew + "` | Coordinación. |\r\n" +
+		"El mayor consumidor es Hy4, antes GLM-5.3.\r\n" +
+		"| `other` | `" + worktreeNew + "` | Otro. |\r\n" +
+		"| `sibling` | `opencode-go/hy4#low` | No cambia. |\r\n"
+	if got := e2eRead(t, filepath.Join(dir, "README.md")); got != want {
+		t.Fatalf("README.md = %q, want %q", got, want)
+	}
+}
+
+func TestWorktreeReadmeOnlyAgent(t *testing.T) {
+	dir, readme := readmeScopeFixture(t)
+	args := []string{"models", "set", "orchestrator", worktreeNew, "--only-agent", "--worktree", dir, "--offline", "--state", filepath.Join(dir, "no-state")}
+	code, out, errOut := e2eRun(t, append(args, "--dry-run")...)
+	if code != 0 || errOut != "" {
+		t.Fatalf("dry-run: %d, %s, %s", code, out, errOut)
+	}
+	for _, want := range []string{
+		"README.md:1  " + worktreeOld + " -> " + worktreeNew,
+		"review: README.md:2  Hy4 (migration/history line)",
+		"review: README.md:3  " + worktreeOld + " (not a single-agent reference)",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("dry-run missing %q:\n%s", want, out)
+		}
+	}
+	if got := e2eRead(t, filepath.Join(dir, "README.md")); got != readme {
+		t.Fatalf("dry-run changed README.md: %q", got)
+	}
+	if code, _, errOut := e2eRun(t, args...); code != 0 || errOut != "" {
+		t.Fatalf("set: %d, %s", code, errOut)
+	}
+	want := "| `orchestrator` | `" + worktreeNew + "` | Coordinación. |\r\n" +
+		"El mayor consumidor es Hy4, antes GLM-5.3.\r\n" +
+		"| `other` | `" + worktreeOld + "` | Otro. |\r\n" +
+		"| `sibling` | `opencode-go/hy4#low` | No cambia. |\r\n"
+	if got := e2eRead(t, filepath.Join(dir, "README.md")); got != want {
+		t.Fatalf("README.md = %q, want %q", got, want)
 	}
 }

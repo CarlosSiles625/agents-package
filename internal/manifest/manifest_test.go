@@ -1,6 +1,9 @@
 package manifest
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestDefaultMatch(t *testing.T) {
 	m := Default()
@@ -63,5 +66,33 @@ func TestAgentsManifestExcludesNonAgents(t *testing.T) {
 		if m.Match(p) {
 			t.Errorf("agents manifest must not match %q", p)
 		}
+	}
+}
+
+func TestModelScopeAddsReadmeOnly(t *testing.T) {
+	m := ModelScope()
+	if err := m.Validate(); err != nil {
+		t.Fatalf("model scope manifest invalid: %v", err)
+	}
+	if !m.Match("README.md") {
+		t.Error("model scope must match README.md")
+	}
+	for _, p := range []string{"AGENTS.md", "agents/a.md", "agents/sub/deep/b.md", "skills/orch-commit/SKILL.md"} {
+		if !m.Match(p) {
+			t.Errorf("model scope must keep matching %q", p)
+		}
+	}
+
+	// The install/pull/status/planner scope is unchanged: no README.md and the
+	// same three include patterns.
+	def := Default()
+	if def.Match("README.md") {
+		t.Error("default install scope must not match README.md")
+	}
+	if got, want := strings.Join(def.Include, ","), "AGENTS.md,agents/**/*.md,skills/*/SKILL.md"; got != want {
+		t.Errorf("Default().Include = %q, want %q", got, want)
+	}
+	if got, want := len(m.Include), len(def.Include)+1; got != want {
+		t.Errorf("model scope includes = %v; want the default patterns plus README.md", m.Include)
 	}
 }

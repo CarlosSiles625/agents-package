@@ -82,14 +82,19 @@ desconocida se rechaza (ver `### Catálogo de modelos`).
 
 `models set` toma el `model` actual del agente como referencia antigua y
 reemplaza **todas** sus apariciones exactas en los archivos del manifiesto
-(`agents/**/*.md`, `AGENTS.md` y `skills/*/SKILL.md`): el frontmatter del agente,
+(`agents/**/*.md`, `AGENTS.md` y `skills/*/SKILL.md`) y, además, en `README.md`,
+que forma parte del ámbito de sincronización de modelos de `models set` pero
+**no** del manifiesto de instalación (por eso `pull` no copia `README.md` a
+`~/.config/opencode`): el frontmatter del agente,
 el de cualquier otro agente que comparta ese modelo y las referencias en tablas
 y prosa. Los nombres legibles del modelo antiguo (`Hy4`, `Opus`, `Sonnet`,
 `GPT-6.2 Sol`, `DeepSeek V4.1 Flash`, ...) se normalizan al mismo formato
 canónico `proveedor/modelo[#variante]` del modelo nuevo. El resto del contenido
 (incluidos saltos de línea y CRLF) se conserva byte a byte. Los ids desnudos,
 las variantes sueltas que no corresponden al modelo antiguo, los sufijos de
-versión (`Opus 5.5`) y las líneas de historial o migración se **reportan** en el
+versión (`Opus 5.5`) y las líneas de historial o migración (marcadores en inglés
+como `previously`/`migrated from` y en español como `antes`, `previamente`,
+`anterior`/`anteriormente`) se **reportan** en el
 `--dry-run` pero nunca se reescriben; en cambio, un nombre legible seguido de la
 variante del modelo antiguo con separador simple (p. ej. `Opus` `#high`) se
 normaliza completo al ref canónico del modelo nuevo, sin dejar la variante
@@ -317,23 +322,27 @@ define `ZDOTDIR`, debe ser una ruta absoluta.
 
 ## Reparto de modelos por suscripción
 
-> **Tabla histórica, no fuente de verdad.** Este cuadro no está en el manifiesto,
-> así que `models set` no lo actualiza: se conserva como contexto del reparto por
-> suscripción y puede quedar desfasado. No lo edites a mano; para cambiar un
-> modelo usa el comando (ver `### Preferencias de modelo`) y para consultar el
-> estado real usa `agent-sync models status` o el frontmatter de `agents/*.md`.
+> **Tabla sincronizada por `agent-sync models set`.** Este cuadro forma parte del
+> *ámbito de sincronización de modelos*: `models set` en modo worktree reescribe
+> aquí los refs canónicos `proveedor/modelo#variante` junto con los de
+> `agents/**/*.md`, `AGENTS.md` y `skills/*/SKILL.md`. `README.md` **no** se
+> instala en `~/.config/opencode` (no está en el manifiesto de instalación, así
+> que `pull` lo ignora), y para consultar el estado real usa
+> `agent-sync models status` o el frontmatter de `agents/*.md`.
 
 Los agentes reparten la carga entre tres suscripciones según frecuencia de uso y
 coste de error:
 
-| Proveedor | Agentes | Criterio |
+| Agentes | Modelo | Criterio |
 |---|---|---|
-| OpenAI (`openai/gpt-6.2-sol`) | `debugger` (`#medium`), `implementer-deep`, `debugger-deep`, `database-specialist` (`#medium`) | Juicio profundo de baja frecuencia con error caro. |
-| OpenAI (`openai/gpt-6-luna`) | `implementer-fast` (`#medium`), `verifier` (`#low`), `vision` (`#medium`) | Trabajo mecánico, corto y verificable; imágenes solo si el orchestrator no admite entrada de imagen. |
-| Claude Agent (`claude-agent/opus`) | `architect` (`#high`) | Decisiones de arquitectura con effort alto. |
-| Claude Agent (`claude-agent/sonnet`) | `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast` (`#medium`) | Revisión y diagnóstico cortos, con una familia de modelos distinta de la que escribe el código. |
-| OpenCode Go (`opencode-go/hy4`) | `orchestrator` (`#high`) | Coordinación continua de tareas de muchos pasos con effort alto. |
-| OpenCode Go (`opencode-go/deepseek-v4.1-flash`) | `implementer`, `database-implementer`, `task-divider`, `general-purpose` (`#high`); `memory-curator`, `researcher`, `repo-explorer`, `git-manager` (`#low`) | Carril de ejecución de alto volumen y tareas de bajo coste y alcance acotado. |
+| `debugger`, `implementer-deep`, `debugger-deep`, `database-specialist` | `openai/gpt-6.2-sol#medium` | Juicio profundo de baja frecuencia con error caro. |
+| `implementer-fast`, `vision` | `openai/gpt-6-luna#medium` | Trabajo mecánico, corto y verificable; imágenes solo si el orchestrator no admite entrada de imagen. |
+| `verifier` | `openai/gpt-6-luna#low` | Trabajo mecánico, corto y verificable. |
+| `architect` | `claude-agent/opus#medium` | Decisiones de arquitectura de alto impacto. |
+| `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast` | `claude-agent/sonnet#medium` | Revisión y diagnóstico cortos, con una familia de modelos distinta de la que escribe el código. |
+| `orchestrator` | `opencode-go/hy4#high` | Coordinación continua de tareas de muchos pasos con effort alto. |
+| `implementer`, `database-implementer`, `task-divider`, `general-purpose` | `opencode-go/deepseek-v4.1-flash#high` | Carril de ejecución de alto volumen. |
+| `memory-curator`, `researcher`, `repo-explorer`, `git-manager` | `opencode-go/deepseek-v4.1-flash#low` | Tareas de bajo coste y alcance acotado. |
 
 Criterio del reparto (medido con telemetría, noviembre de 2026): los agentes de
 muchos pasos y mucho contexto (`implementer`, `database-implementer`) se quedan en
