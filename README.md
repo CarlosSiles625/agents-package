@@ -87,9 +87,9 @@ que forma parte del ámbito de sincronización de modelos de `models set` pero
 **no** del manifiesto de instalación (por eso `pull` no copia `README.md` a
 `~/.config/opencode`): el frontmatter del agente,
 el de cualquier otro agente que comparta ese modelo y las referencias en tablas
-y prosa. Los nombres legibles del modelo antiguo (`Hy4`, `Opus`, `Sonnet`,
-`GPT-6.2 Sol`, `DeepSeek V4.1 Flash`, ...) se normalizan al mismo formato
-canónico `proveedor/modelo[#variante]` del modelo nuevo. El resto del contenido
+y prosa. Los alias del modelo antiguo que figuren en `knownModelAliases` (ver
+`cmd/agent-sync/models_sync.go`) se normalizan al mismo formato canónico
+`proveedor/modelo[#variante]` del modelo nuevo. El resto del contenido
 (incluidos saltos de línea y CRLF) se conserva byte a byte. Los ids desnudos,
 las variantes sueltas que no corresponden al modelo antiguo, los sufijos de
 versión (`Opus 5.5`) y las líneas de historial o migración (marcadores en inglés
@@ -347,12 +347,12 @@ coste de error:
 Criterio del reparto (medido con telemetría, noviembre de 2026): los agentes de
 muchos pasos y mucho contexto (`implementer`, `database-implementer`) se quedan en
 DeepSeek por su caché casi gratuita; en GPT-6.1 Terra, `implementer` llenaría ~78 %
-de una ventana de 5 h de ChatGPT Plus. GPT-6 Luna se factura a ChatGPT y no a Go,
+de una ventana de 5 h de ChatGPT Plus. Esa familia se factura a ChatGPT y no a Go,
 porque en Go su tope mensual es bajo (15 USD frente a 100 de DeepSeek). Claude Pro
 recibe solo sesiones cortas, porque su cuota se comparte con el uso directo de Claude.
 El mayor consumidor de Go es el `orchestrator` (Hy4, en prueba desde el 2026-11-26; antes GLM-5.3).
 
-GPT-6.2 Sol lleva el carril de juicio profundo: fuera de sus defaults solo se usa
+Los modelos de juicio profundo llevan ese carril: fuera de sus defaults solo se usa
 mediante override del orchestrator (sección *Model escalation* de
 `orchestrator.md`) para `security-reviewer` en dominios críticos
 (`gpt-6.2-sol#high`). `debugger-deep` solo se invoca tras un `ESCALATE` del
