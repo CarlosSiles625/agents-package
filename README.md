@@ -340,7 +340,7 @@ coste de error:
 | `verifier` | `openai/gpt-6-luna#low` | Trabajo mecánico, corto y verificable. |
 | `architect` | `claude-agent/opus#medium` | Decisiones de arquitectura de alto impacto. |
 | `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast` | `claude-agent/sonnet#medium` | Revisión y diagnóstico cortos, con una familia de modelos distinta de la que escribe el código. |
-| `orchestrator` | `opencode-go/hy4#high` | Coordinación continua de tareas de muchos pasos con effort alto. |
+| `orchestrator` | `openai/gpt-6.1-terra#high` | Coordinación continua de tareas de muchos pasos con effort alto. |
 | `implementer`, `database-implementer`, `task-divider`, `general-purpose` | `opencode-go/deepseek-v4.1-flash#high` | Carril de ejecución de alto volumen. |
 | `memory-curator`, `researcher`, `repo-explorer`, `git-manager` | `opencode-go/deepseek-v4.1-flash#low` | Tareas de bajo coste y alcance acotado. |
 
@@ -350,7 +350,7 @@ DeepSeek por su caché casi gratuita; en GPT-6.1 Terra, `implementer` llenaría 
 de una ventana de 5 h de ChatGPT Plus. Esa familia se factura a ChatGPT y no a Go,
 porque en Go su tope mensual es bajo (15 USD frente a 100 de DeepSeek). Claude Pro
 recibe solo sesiones cortas, porque su cuota se comparte con el uso directo de Claude.
-El mayor consumidor de Go es el `orchestrator` (Hy4, en prueba desde el 2026-11-26; antes GLM-5.3).
+El `orchestrator` pasó a GPT-6.1 Terra el 2026-11-28 (antes Hy4 en Go), de modo que su consumo continuo sale ahora de la cuota de ChatGPT.
 
 Los modelos de juicio profundo llevan ese carril: fuera de sus defaults solo se usa
 mediante override del orchestrator (sección *Model escalation* de
