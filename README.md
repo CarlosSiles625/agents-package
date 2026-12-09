@@ -340,7 +340,7 @@ coste de error:
 | `verifier` | `openai/gpt-6-luna#low` | Trabajo mecánico, corto y verificable. |
 | `architect` | `claude-agent/opus#medium` | Decisiones de arquitectura de alto impacto. |
 | `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast` | `claude-agent/sonnet#medium` | Revisión y diagnóstico cortos, con una familia de modelos distinta de la que escribe el código. |
-| `orchestrator` | `openai/gpt-6.1-terra#high` | Coordinación continua de tareas de muchos pasos con effort alto. |
+| `orchestrator` | `opencode-go/muse-ember-1.1-free#high` | Coordinación continua de tareas de muchos pasos; en Go free no consume el pool pago ni la cuota de ChatGPT. |
 | `implementer`, `database-implementer`, `task-divider`, `general-purpose` | `opencode-go/muse-ember-1.1-free#high` | Carril de ejecución de alto volumen. |
 | `memory-curator`, `researcher`, `repo-explorer`, `git-manager` | `opencode-go/muse-ember-1.1-free#low` | Tareas de bajo coste y alcance acotado. |
 
@@ -350,7 +350,7 @@ Muse Ember 1.1 Free de OpenCode Go; en GPT-6.1 Terra, `implementer` llenaría ~7
 de una ventana de 5 h de ChatGPT Plus. Esa familia se factura a ChatGPT y no a Go,
 porque en Go su tope mensual es bajo (15 USD). Claude Pro
 recibe solo sesiones cortas, porque su cuota se comparte con el uso directo de Claude.
-El `orchestrator` pasó a GPT-6.1 Terra el 2026-11-28 (antes Hy4 en Go), de modo que su consumo continuo sale ahora de la cuota de ChatGPT.
+El `orchestrator` pasó a GPT-6.1 Terra el 2026-11-28 (antes Hy4 en Go); el 2026-12-09 volvió a OpenCode Go (`muse-ember-1.1-free#high`), de modo que su consumo continuo ya no sale de la cuota de ChatGPT ni del pool pago de Go.
 
 Los modelos de juicio profundo llevan ese carril: fuera de sus defaults solo se usa
 mediante override del orchestrator (sección *Model escalation* de
