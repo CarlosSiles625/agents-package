@@ -336,13 +336,13 @@ coste de error:
 | Agentes | Modelo | Criterio |
 |---|---|---|
 | `debugger`, `implementer-deep`, `debugger-deep`, `database-specialist` | `openai/gpt-6.2-sol#medium` | Juicio profundo de baja frecuencia con error caro. |
-| `implementer-fast`, `vision` | `openai/gpt-6-luna#medium` | Trabajo mecánico, corto y verificable; imágenes solo si el orchestrator no admite entrada de imagen. |
+| `vision` | `openai/gpt-6-luna#medium` | Trabajo mecánico, corto y verificable; imágenes solo si el orchestrator no admite entrada de imagen. |
 | `verifier` | `openai/gpt-6-luna#low` | Trabajo mecánico, corto y verificable. |
 | `architect` | `claude-agent/opus#medium` | Decisiones de arquitectura de alto impacto. |
 | `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast` | `claude-agent/sonnet#medium` | Revisión y diagnóstico cortos, con una familia de modelos distinta de la que escribe el código. |
 | `orchestrator` | `opencode-go/muse-ember-1.1-free#high` | Coordinación continua de tareas de muchos pasos; en Go free no consume el pool pago ni la cuota de ChatGPT. |
 | `implementer`, `database-implementer`, `task-divider`, `general-purpose` | `opencode-go/muse-ember-1.1-free#high` | Carril de ejecución de alto volumen. |
-| `memory-curator`, `researcher`, `repo-explorer`, `git-manager` | `opencode-go/muse-ember-1.1-free#low` | Tareas de bajo coste y alcance acotado. |
+| `memory-curator`, `researcher`, `repo-explorer`, `git-manager`, `implementer-fast` | `opencode-go/muse-ember-1.1-free#low` | Tareas de bajo coste y alcance acotado; cambios rápidos, pequeños y localizados. |
 
 Criterio del reparto (medido con telemetría, noviembre de 2026): los agentes de
 muchos pasos y mucho contexto (`implementer`, `database-implementer`) se quedan en
