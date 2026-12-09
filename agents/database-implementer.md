@@ -1,7 +1,7 @@
 ---
 description: Implement approved database changes and perform only explicitly assigned migration/application checks.
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash#high
+model: opencode-go/muse-ember-1.1-free#high
 steps: 32
 permissions:
   - action: "*"

@@ -107,7 +107,7 @@ var knownModelAliases = map[string][]string{
 	"claude-agent/opus":               {"Opus"},
 	"openai/gpt-6.2-sol":              {"GPT-6.2 Sol"},
 	"openai/gpt-6-luna":               {"GPT-6 Luna"},
-	"opencode-go/deepseek-v4.1-flash": {"DeepSeek V4.1 Flash"},
+	"opencode-go/muse-ember-1.1-free": {"Muse Ember 1.1 Free"},
 }
 
 type modelSearch struct {
