@@ -2,7 +2,7 @@
 description: Design and review significant database changes without editing, applying migrations, or mutating databases.
 mode: subagent
 model: openai/gpt-6.2-sol#medium
-steps: 20
+steps: 60
 permissions:
   - action: "*"
     resource: "*"

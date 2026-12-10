@@ -2,7 +2,7 @@
 description: Diagnose a clearly bounded software failure with a small, targeted evidence budget.
 mode: subagent
 model: claude-agent/sonnet#medium
-steps: 10
+steps: 30
 permissions:
   - action: "*"
     resource: "*"

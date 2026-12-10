@@ -2,7 +2,7 @@
 description: Find the minimum relevant repository files, symbols, and paths using read-only structural discovery.
 mode: subagent
 model: opencode-go/muse-ember-1.1-free#low
-steps: 16
+steps: 48
 permissions:
   - action: "*"
     resource: "*"

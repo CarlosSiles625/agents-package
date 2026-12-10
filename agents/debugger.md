@@ -2,7 +2,7 @@
 description: Diagnose an assigned software failure with the smallest discriminating, evidence-based investigation.
 mode: subagent
 model: openai/gpt-6.2-sol#medium
-steps: 24
+steps: 72
 permissions:
   - action: "*"
     resource: "*"

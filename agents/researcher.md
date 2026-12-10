@@ -2,7 +2,7 @@
 description: Answer a specific external technical question using minimal authoritative, version-correct documentation.
 mode: subagent
 model: opencode-go/muse-ember-1.1-free#low
-steps: 16
+steps: 48
 permissions:
   - action: "*"
     resource: "*"

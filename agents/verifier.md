@@ -2,7 +2,7 @@
 description: Verify assigned acceptance criteria with minimal, nonduplicative checks and explicit evidence/status.
 mode: subagent
 model: openai/gpt-6-luna#low
-steps: 24
+steps: 72
 permissions:
   - action: "*"
     resource: "*"

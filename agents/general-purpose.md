@@ -2,7 +2,7 @@
 description: Execute a parent-assigned operational task no specialist owns, pausing for exact authorization before any non-preauthorized action.
 mode: subagent
 model: opencode-go/muse-ember-1.1-free#high
-steps: 16
+steps: 48
 permissions:
   - action: "*"
     resource: "*"

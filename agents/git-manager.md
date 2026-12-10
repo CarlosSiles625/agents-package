@@ -2,7 +2,7 @@
 description: Own authorized Git and GitHub mutations — branches, worktrees, staging, commits, push, synchronization, tags, remotes, pull requests, and merges — without modifying source or rewriting history.
 mode: subagent
 model: opencode-go/muse-ember-1.1-free#low
-steps: 14
+steps: 42
 permissions:
   - action: "*"
     resource: "*"

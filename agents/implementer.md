@@ -2,7 +2,7 @@
 description: Implement approved application changes with minimal edits and assigned validation only.
 mode: subagent
 model: opencode-go/muse-ember-1.1-free#high
-steps: 24
+steps: 72
 permissions:
   - action: "*"
     resource: "*"

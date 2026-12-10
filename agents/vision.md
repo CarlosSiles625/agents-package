@@ -2,7 +2,7 @@
 description: Interpret images, screenshots, diagrams, and visual PDFs at given file paths into concise text, only for a parent whose model lacks image input; read-only.
 mode: subagent
 model: openai/gpt-6-luna#medium
-steps: 8
+steps: 24
 permissions:
   - action: "*"
     resource: "*"

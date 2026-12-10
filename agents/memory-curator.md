@@ -2,7 +2,7 @@
 description: Preserve durable, settled project knowledge in Engram only when it will prevent meaningful future rediscovery.
 mode: subagent
 model: opencode-go/muse-ember-1.1-free#low
-steps: 14
+steps: 42
 permissions:
   - action: "*"
     resource: "*"

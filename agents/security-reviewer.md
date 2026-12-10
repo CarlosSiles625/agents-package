@@ -2,7 +2,7 @@
 description: Statically review affected trust boundaries for concrete, reachable security vulnerabilities with low false-positive rate.
 mode: subagent
 model: claude-agent/sonnet#medium
-steps: 18
+steps: 54
 permissions:
   - action: "*"
     resource: "*"
