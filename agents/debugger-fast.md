@@ -1,7 +1,7 @@
 ---
 description: Diagnose a clearly bounded software failure with a small, targeted evidence budget.
 mode: subagent
-model: claude-agent/sonnet#medium
+model: opencode-go/minimax-m4#high
 steps: 30
 permissions:
   - action: "*"

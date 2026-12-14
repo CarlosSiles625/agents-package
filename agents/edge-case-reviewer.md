@@ -1,7 +1,7 @@
 ---
 description: Statically identify reachable, material edge-case failures in assigned code without editing or running tests.
 mode: subagent
-model: claude-agent/sonnet#medium
+model: opencode-go/minimax-m4#high
 steps: 60
 permissions:
   - action: "*"

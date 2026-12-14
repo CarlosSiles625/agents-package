@@ -1,7 +1,7 @@
 ---
 description: Statically review the supplied scoped diff and immediate consumers for concrete correctness and regression defects.
 mode: subagent
-model: claude-agent/sonnet#medium
+model: opencode-go/minimax-m4#high
 steps: 54
 permissions:
   - action: "*"

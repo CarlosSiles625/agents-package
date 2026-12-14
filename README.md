@@ -339,7 +339,7 @@ coste de error:
 | `vision` | `openai/gpt-6-luna#medium` | Trabajo mecánico, corto y verificable; imágenes solo si el orchestrator no admite entrada de imagen. |
 | `verifier` | `openai/gpt-6-luna#low` | Trabajo mecánico, corto y verificable. |
 | `architect` | `openai/gpt-6.3-astra#high` | Decisiones de arquitectura de alto impacto. |
-| `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast` | `claude-agent/sonnet#medium` | Revisión y diagnóstico cortos, con una familia de modelos distinta de la que escribe el código. |
+| `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast` | `opencode-go/minimax-m4#high` | Revisión y diagnóstico cortos, con una familia de modelos distinta de la que escribe el código. |
 | `orchestrator` | `opencode-go/muse-ember-1.1-free#high` | Coordinación continua de tareas de muchos pasos; en Go free no consume el pool pago ni la cuota de ChatGPT. |
 | `implementer`, `database-implementer`, `task-divider`, `general-purpose` | `opencode-go/muse-ember-1.1-free#high` | Carril de ejecución de alto volumen. |
 | `memory-curator`, `researcher`, `repo-explorer`, `git-manager`, `implementer-fast` | `opencode-go/muse-ember-1.1-free#low` | Tareas de bajo coste y alcance acotado; cambios rápidos, pequeños y localizados. |
