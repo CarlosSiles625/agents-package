@@ -335,7 +335,8 @@ coste de error:
 
 | Agentes | Modelo | Criterio |
 |---|---|---|
-| `debugger`, `implementer-deep`, `debugger-deep`, `database-specialist` | `openai/gpt-6.2-sol#medium` | Juicio profundo de baja frecuencia con error caro. |
+| `implementer-deep`, `debugger-deep` | `openai/gpt-6.2-sol#high` | Juicio profundo de baja frecuencia con error caro. |
+| `debugger`, `database-specialist` | `openai/gpt-6.2-sol#medium` | Juicio profundo de baja frecuencia con error caro. |
 | `vision` | `openai/gpt-6-luna#medium` | Trabajo mecánico, corto y verificable; imágenes solo si el orchestrator no admite entrada de imagen. |
 | `verifier` | `openai/gpt-6-luna#low` | Trabajo mecánico, corto y verificable. |
 | `architect` | `openai/gpt-6.3-astra#high` | Decisiones de arquitectura de alto impacto. |

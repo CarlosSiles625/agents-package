@@ -1,7 +1,7 @@
 ---
 description: Resolve a failure that a prior diagnosis could not settle, consuming its evidence and returning an evidenced root cause plus a precise fix plan.
 mode: subagent
-model: openai/gpt-6.2-sol#medium
+model: openai/gpt-6.2-sol#high
 steps: 60
 permissions:
   - action: "*"
