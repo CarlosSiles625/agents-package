@@ -330,7 +330,7 @@ define `ZDOTDIR`, debe ser una ruta absoluta.
 > que `pull` lo ignora), y para consultar el estado real usa
 > `agent-sync models status` o el frontmatter de `agents/*.md`.
 
-Los agentes reparten la carga entre tres suscripciones según frecuencia de uso y
+Los agentes reparten la carga entre dos suscripciones según frecuencia de uso y
 coste de error:
 
 | Agentes | Modelo | Criterio |
@@ -339,7 +339,7 @@ coste de error:
 | `vision` | `openai/gpt-6-luna#medium` | Trabajo mecánico, corto y verificable; imágenes solo si el orchestrator no admite entrada de imagen. |
 | `verifier` | `openai/gpt-6-luna#low` | Trabajo mecánico, corto y verificable. |
 | `architect` | `openai/gpt-6.3-astra#high` | Decisiones de arquitectura de alto impacto. |
-| `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast` | `opencode-go/minimax-m4#high` | Revisión y diagnóstico cortos, con una familia de modelos distinta de la que escribe el código. |
+| `reviewer`, `security-reviewer`, `edge-case-reviewer`, `debugger-fast` | `opencode-go/minimax-m4#high` | Revisión y diagnóstico cortos, con una familia de modelos (MiniMax) distinta de la que escribe el código, aunque en el mismo proveedor OpenCode Go. |
 | `orchestrator` | `opencode-go/muse-ember-1.1-free#high` | Coordinación continua de tareas de muchos pasos; en Go free no consume el pool pago ni la cuota de ChatGPT. |
 | `implementer`, `database-implementer`, `task-divider`, `general-purpose` | `opencode-go/muse-ember-1.1-free#high` | Carril de ejecución de alto volumen. |
 | `memory-curator`, `researcher`, `repo-explorer`, `git-manager`, `implementer-fast` | `opencode-go/muse-ember-1.1-free#low` | Tareas de bajo coste y alcance acotado; cambios rápidos, pequeños y localizados. |
@@ -348,8 +348,8 @@ Criterio del reparto (medido con telemetría, noviembre de 2026): los agentes de
 muchos pasos y mucho contexto (`implementer`, `database-implementer`) se quedan en
 Muse Ember 1.1 Free de OpenCode Go; en GPT-6.1 Terra, `implementer` llenaría ~78 %
 de una ventana de 5 h de ChatGPT Plus. Esa familia se factura a ChatGPT y no a Go,
-porque en Go su tope mensual es bajo (15 USD). Claude Pro
-recibe solo sesiones cortas, porque su cuota se comparte con el uso directo de Claude.
+porque en Go su tope mensual es bajo (15 USD). Claude Pro ya no recibe
+sesiones de agentes por defecto; la revisión corta pasó a OpenCode Go.
 El `orchestrator` pasó a GPT-6.1 Terra el 2026-11-28 (antes Hy4 en Go); el 2026-12-09 volvió a OpenCode Go (`muse-ember-1.1-free#high`), de modo que su consumo continuo ya no sale de la cuota de ChatGPT ni del pool pago de Go.
 
 Los modelos de juicio profundo llevan ese carril: fuera de sus defaults solo se usa
