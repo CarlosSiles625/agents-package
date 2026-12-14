@@ -2,7 +2,7 @@
 description: Execute low-risk, local mechanical changes under an established contract.
 mode: subagent
 model: opencode-go/muse-ember-1.1-free#low
-steps: 48
+# steps: 48
 permissions:
   - action: "*"
     resource: "*"
