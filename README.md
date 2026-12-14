@@ -358,7 +358,7 @@ mediante override del orchestrator (sección *Model escalation* de
 (`gpt-6.2-sol#high`). `debugger-deep` solo se invoca tras un `ESCALATE` del
 `debugger` o dos arreglos fallidos y devuelve un plan de corrección que ejecuta
 un implementer. Si el límite semanal se agota antes de tiempo, recorta en este
-orden: `architect` a `opus#medium`, escalada de seguridad a
+orden: `architect` a `claude-agent/opus#medium`, escalada de seguridad a
 `gpt-6.2-sol#medium`, y desactivar la escalada de `security-reviewer`.
 
 ### Telemetría de tokens
